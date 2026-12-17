@@ -16,6 +16,9 @@
   };
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const players = new Map();
+  const holdMs = 3000, dissolveSeconds = 0.6;
+  const overlay = document.createElement('canvas');
+  const next = overlay.getContext('2d');
 
   // Start a new illustration when it is readable. A requested replay can start sooner.
   const visibility = new IntersectionObserver(entries => {
@@ -36,6 +39,8 @@
     const repeat = figure.querySelector('.again');
     const slider = figure.querySelector('input[type="range"]');
     let width, height, frame, previous;
+    let alarm, deadline, remaining = null;
+    let blend = 0, orbit = 0;
     let fraction = 0;
     let manual = false;
     let playing = !reduced.matches;
@@ -45,7 +50,22 @@
       if (!width) return;
       ctx.setTransform(canvas.width / width, 0, 0, canvas.height / height, 0, 0);
       ctx.clearRect(0, 0, width, height);
-      draw(ctx, width, height, time, palette);
+      draw(ctx, width, height, time, palette, orbit + time);
+      // Dissolve the changed marks without fading the entire illustration to blank paper.
+      if (blend > 0) {
+        if (overlay.width !== canvas.width || overlay.height !== canvas.height) {
+          overlay.width = canvas.width;
+          overlay.height = canvas.height;
+        }
+        next.setTransform(canvas.width / width, 0, 0, canvas.height / height, 0, 0);
+        next.fillStyle = palette.paper;
+        next.fillRect(0, 0, width, height);
+        draw(next, width, height, 0, palette, orbit + duration);
+        ctx.save();
+        ctx.globalAlpha = blend * blend * (3 - 2 * blend);
+        ctx.drawImage(overlay, 0, 0, width, height);
+        ctx.restore();
+      }
       if (slider) {
         slider.value = time.toFixed(2);
         slider.style.setProperty('--pct', (100 * time / duration) + '%');
@@ -55,7 +75,7 @@
     function fitCanvas() {
       width = canvas.clientWidth;
       if (!width) return;
-      height = study === 'kepler' ? (width < 550 ? 304 : 232) : 208;
+      height = study === 'kepler' ? (width < 550 ? 284 : Math.max(184, Math.min(232, innerHeight - 540))) : 208;
       const density = Math.max(1.5, Math.min(3, window.devicePixelRatio));
       const x = Math.round(width * density);
       const y = Math.round(height * density);
@@ -68,8 +88,9 @@
     }
 
     function controls() {
-      const action = playing ? 'Pause' : time === duration ? 'Replay' : time ? 'Resume' : 'Play';
-      repeat.hidden = time === duration;
+      const finished = time === duration && remaining === null;
+      const action = playing ? 'Pause' : finished ? 'Replay' : time ? 'Resume' : 'Play';
+      repeat.hidden = finished;
       play.toggleAttribute('data-stop', !playing);
       play.setAttribute('aria-label', action + ' ' + title + ' illustration');
     }
@@ -79,37 +100,75 @@
       const elapsed = now - previous;
       if (elapsed >= 32) {
         previous = now;
-        time = Math.min(duration, time + Math.min(elapsed, 100) / 1000);
-        drawFrame();
-        if (time === duration) {
-          playing = false;
-          controls();
-          return;
+        const dt = Math.min(elapsed, 100) / 1000;
+        if (remaining === 0) {
+          blend += dt / dissolveSeconds;
+          if (blend >= 1) {
+            orbit += duration;
+            remaining = null;
+            blend = time = 0;
+          }
+        } else {
+          time = Math.min(duration, time + dt);
+          if (time === duration) {
+            if (reduced.matches) playing = false;
+            else remaining = holdMs;
+            controls();
+            drawFrame();
+            sync();
+            return;
+          }
         }
+        drawFrame();
       }
       frame = requestAnimationFrame(tick);
     }
 
+    // Suspend the countdown as well as the animation when the canvas is out of view.
     function sync() {
       cancelAnimationFrame(frame);
       previous = undefined;
+      if (alarm !== undefined) {
+        clearTimeout(alarm);
+        alarm = undefined;
+        if (remaining !== null) remaining = Math.max(0, deadline - performance.now());
+      }
       const threshold = manual ? 0.01 : study === 'kepler' ? 0.35 : 0.6;
-      if (fraction >= threshold && playing && !document.hidden) frame = requestAnimationFrame(tick);
+      if (fraction < threshold || !playing || document.hidden) return;
+      if (remaining > 0) {
+        deadline = performance.now() + remaining;
+        alarm = setTimeout(() => {
+          alarm = undefined;
+          remaining = 0;
+          sync();
+        }, remaining);
+      } else {
+        frame = requestAnimationFrame(tick);
+      }
     }
 
     function seek(seconds, run) {
       time = seconds;
+      blend = orbit = 0;
+      remaining = null;
+      toggle(run);
+      drawFrame();
+    }
+
+    function toggle(run) {
       playing = run;
       manual = run;
       if (run && fraction < 0.01) canvas.scrollIntoView({ block: 'nearest' });
       controls();
-      drawFrame();
       sync();
     }
 
     repeat.setAttribute('aria-label', 'Replay ' + title + ' illustration');
     repeat.addEventListener('click', () => seek(0, true));
-    play.addEventListener('click', () => seek(time === duration ? 0 : time, !playing));
+    play.addEventListener('click', () => {
+      if (time === duration && remaining === null) seek(0, true);
+      else toggle(!playing);
+    });
     if (slider) {
       slider.max = String(duration);
       slider.addEventListener('input', () => seek(slider.valueAsNumber, false));
@@ -138,7 +197,7 @@
   window.addEventListener('resize', redraw);
   document.fonts.ready.then(redraw);
 
-  function kepler(g, w, h, t, c) {
+  function kepler(g, w, h, t, c, clock = t) {
     const { ink, red, muted, paper, serif, mono } = c;
     const { sin, cos, PI, min, max, sqrt } = Math, tau = 2 * PI;
     // NASA JPL semi-major axes (AU) and sidereal periods (years), Mercury to Saturn.
@@ -148,9 +207,9 @@
       return q * q * (3 - 2 * q);
     };
     const mobile = w < 550, slim = w < 355;
-    const scale = mobile ? min(w * .25, 111) : min(191, w * .199), cx = mobile ? scale + 4 : w * .222, cy = mobile ? 66 : h / 2 - 1;
-    const rx = scale * .928, ry = min(mobile ? 48 : 87, scale * .58), tilt = -.19;
-    const axis = mobile ? 26 : w * .50, end = w - (mobile ? 9 : 14), base = h - 30, top = mobile ? 145 : 27;
+    const scale = mobile ? min(w * .25, 111) : min(191, w * .199), cx = mobile ? scale + 4 : w * .222, cy = mobile ? 58 : h / 2 - 1;
+    const rx = scale * .928, ry = min(mobile ? 42 : h * .37, scale * .58), tilt = -.19;
+    const axis = mobile ? 26 : w * .50, end = w - (mobile ? 9 : 14), base = h - 30, top = mobile ? 136 : 27;
     const X = a => axis + (end - axis) * a / 10.35, Y = T => base - (base - top) * T / 31;
     const line = (x, y, x2, y2, col = ink, width = 1, alpha = 1, dash = []) => {
       g.beginPath();
@@ -195,7 +254,7 @@
       return seed / 2147483647;
     };
     for (let i = 0; i < (mobile ? 54 : 151); i++) {
-      const x = (rand() * 2 - 1) * scale * .99, y = (rand() * 2 - 1) * (mobile ? 57 : 100);
+      const x = (rand() * 2 - 1) * scale * .99, y = (rand() * 2 - 1) * (mobile ? 57 : h * .43);
       if (Math.hypot(x / rx, y / ry) < .55)
         continue;
       const a = rand(), xx = cx + x, yy = cy + y;
@@ -212,7 +271,7 @@
       line(...pos(1.037, p), ...pos(n % 10 === 0 ? 1.085 : 1.054, p), ink, n % 10 === 0 ? .9 : .65, .45);
     }
     for (let i = 0; i < 6; i++) {
-      const r = orb[i], ang = [.6, 4.76, 2.72, 1.5, 2.3, -.6][i] - tau * t * .072 / planets[i][1];
+      const r = orb[i], ang = [.6, 4.76, 2.72, 1.5, 2.3, -.6][i] - tau * clock * .072 / planets[i][1];
       oval(cx, cy, rx * r, ry * r, tilt, ink, i === 5 ? .95 : .78, i === 5 ? .7 : .46);
       oval(cx, cy, rx * r, ry * r, tilt, i === 5 ? red : ink, 1.2, .86, ang, ang + .42);
       locs.push(pos(r, ang));
@@ -284,8 +343,8 @@
     const infoY = py + 27;
     const predicted = Math.pow(planets[5][0], 1.5).toFixed(3);
     const compact = mobile || w < 765;
-    if (pred < 1)
-      label(phase === 2 ? 'Five planets' : phase === 0 ? 'Candidate 01' : 'Candidate 02', px, infoY, muted, anchor, 11, false, (1 - pred));
+    if (t < 7.4)
+      label(phase === 2 ? 'Kepler’s third law' : phase === 0 ? 'Candidate 01' : 'Candidate 02', px, infoY, muted, anchor, 11, false, 1 - ease(t, 7.1, 7.4));
     label((compact ? 'Model  ' : 'Predicted  ') + predicted + ' yr', px, infoY, muted, anchor, 11, false, pred);
     label((compact ? 'Data   ' : 'Observed   ') + planets[5][1].toFixed(3) + ' yr', px, infoY + 16, red, anchor, 11, false, hold);
     function curve(p, until, alpha, col, width, dash = []) {

@@ -9,9 +9,9 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36' fill='none' stroke='%238c2b20' stroke-width='1.5'%3E%3Cellipse cx='18' cy='18' rx='17' ry='7' transform='rotate(35 18 18)'/%3E%3Cellipse cx='18' cy='18' rx='17' ry='7' transform='rotate(-35 18 18)'/%3E%3Ccircle cx='18' cy='18' r='2.8' fill='%238c2b20'/%3E%3C/svg%3E">
   <link rel="preload" href="fonts/newsreader-roman.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/plex-sans.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=3">
-  <script defer src="home.js?v=3"></script>
-  <script defer src="figures.js?v=3"></script>
+  <link rel="stylesheet" href="style.css?v=4">
+  <script defer src="home.js?v=4"></script>
+  <script defer src="figures.js?v=4"></script>
 </head>
 <body id="about">
   <svg class="symbols" width="0" height="0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -51,22 +51,6 @@
         <h1 id="name">Yuxiao Hu<span lang="zh-Hans">胡愉霄</span></h1>
         <p class="thesis">Teaching machines to find the <em>laws</em> behind data.</p>
       </div>
-      <figure class="portrait">
-        <img width="630" height="840" src="defense-portrait.jpg" alt="Yuxiao Hu at his graduation defense" fetchpriority="high">
-      </figure>
-      <div class="profile">
-        <p class="bio">I study symbolic regression and build research agents that propose equations and design experiments to test them.</p>
-        <dl class="advisors">
-          <div>
-            <dt>PhD advisors</dt>
-            <dd>Prof. <a href="https://scholar.google.com/citations?user=hfCPxHkAAAAJ">Jinyue Yan</a> (Academician of the European Academy of Sciences and Arts) and Associate Prof. <a href="https://scholar.google.com/citations?user=nOMt_KkAAAAJ">Yuntian Chen</a></dd>
-          </div>
-          <div>
-            <dt>Master’s advisors</dt>
-            <dd>Prof. <a href="https://ic.jiangnan.edu.cn/info/1061/1788.htm">Chengxin Zhao</a> and Prof. <a href="https://people.ucas.ac.cn/~yanghaibo">Haibo Yang</a></dd>
-          </div>
-        </dl>
-      </div>
       <div class="contact">
         <a href="mailto:huyuxiao1205@gmail.com"><svg class="icon icon-envelope" aria-hidden="true"><use href="#envelope"></use></svg>Email</a>
         <a href="https://scholar.google.com/citations?user=BlJBwgUAAAAJ"><svg class="icon icon-scholar" aria-hidden="true"><use href="#scholar"></use></svg>Google Scholar<svg class="icon icon-out" aria-hidden="true"><use href="#out"></use></svg></a>
@@ -75,23 +59,29 @@
       <aside class="education" id="background" aria-labelledby="education">
         <h2 id="education">Education</h2>
         <ol>
-          <li><a href="https://www.polyu.edu.hk/" title="The Hong Kong Polytechnic University">
-            <img src="marks/polyu.png" width="28" height="28" alt="">
-            <span class="school" aria-label="The Hong Kong Polytechnic University">PolyU</span>
-            <span class="degree">PhD<span class="visually-hidden"> Candidate</span></span><span class="years">2023 – present</span>
-          </a></li>
-          <li><a href="https://www.ucas.ac.cn/" title="University of Chinese Academy of Sciences · Electronic Information">
-            <img class="ucas-seal" src="marks/ucas-logo.png" width="28" height="28" alt="">
-            <span class="school" aria-label="University of Chinese Academy of Sciences">UCAS</span>
-            <span class="degree">Master’s<span class="visually-hidden"> in Electronic Information</span></span><span class="years">2020 – 2023</span>
-          </a></li>
-          <li><a href="https://www.hit.edu.cn/" title="Harbin Institute of Technology · Information Management and Information Systems">
-            <img src="marks/hit.png" width="28" height="28" alt="">
-            <span class="school" aria-label="Harbin Institute of Technology">HIT</span>
-            <span class="degree">Bachelor’s<span class="visually-hidden"> in Information Management and Information Systems</span></span><span class="years">2015 – 2019</span>
-          </a></li>
+          <li>
+            <img src="marks/polyu.png" width="30" height="30" alt="">
+            <a class="school" href="https://www.polyu.edu.hk/">The Hong Kong Polytechnic University</a>
+            <span class="years">2023 – present</span>
+            <p><span class="degree">PhD Candidate</span><span class="supervisors"><span class="with-degree"><span class="dot"> · </span>Advised by </span><span class="role-label">PhD advisors</span>Prof.&nbsp;<a href="https://scholar.google.com/citations?user=hfCPxHkAAAAJ">Jinyue Yan</a> (Academician of the European Academy of Sciences and Arts) and Associate Prof.&nbsp;<a href="https://scholar.google.com/citations?user=nOMt_KkAAAAJ">Yuntian Chen</a></span></p>
+          </li>
+          <li>
+            <img class="ucas-seal" src="marks/ucas-logo.png" width="30" height="30" alt="">
+            <a class="school" href="https://www.ucas.ac.cn/">University of Chinese Academy of Sciences</a>
+            <span class="years">2020 – 2023</span>
+            <p><span class="degree">Master’s in Electronic Information</span><span class="supervisors"><span class="with-degree"><span class="dot"> · </span>Advised by </span><span class="role-label">Master’s advisors</span>Prof.&nbsp;<a href="https://ic.jiangnan.edu.cn/info/1061/1788.htm">Chengxin Zhao</a> and Prof.&nbsp;<a href="https://people.ucas.ac.cn/~yanghaibo">Haibo Yang</a></span></p>
+          </li>
+          <li>
+            <img src="marks/hit.png" width="30" height="30" alt="">
+            <a class="school" href="https://www.hit.edu.cn/">Harbin Institute of Technology</a>
+            <span class="years">2015 – 2019</span>
+            <p><span class="degree">Bachelor’s in Information Management and Information Systems</span></p>
+          </li>
         </ol>
       </aside>
+      <figure class="portrait">
+        <img width="630" height="840" src="defense-portrait.jpg" alt="Yuxiao Hu at his graduation defense" fetchpriority="high">
+      </figure>
     </section>
 
     <figure id="research" class="plate lead-plate" data-study="kepler">
@@ -108,9 +98,11 @@
         </span>
       </figcaption>
       <canvas role="img" aria-label="Six planetary orbits, shown schematically. Two trial equations give way to Kepler’s third law. The prediction for Saturn is compared with its observed orbital period."></canvas>
-      <div class="citation"><span>Kepler’s third law <span class="middot">·</span> Orbits not to scale</span><span><a href="https://ssd.jpl.nasa.gov/planets/approx_pos.html">Orbital elements</a> &amp; <a href="https://ssd.jpl.nasa.gov/planets/phys_par.html">periods</a> from NASA JPL</span></div>
+      <div class="citation"><a href="https://ssd.jpl.nasa.gov/planets/phys_par.html">NASA JPL ↗</a></div>
     </figure>
 
+    <p class="bio">I study symbolic regression and build research agents that propose equations and design experiments to test them.</p>
+    <div class="mobile-advisors"></div>
     <section id="experience" class="chapter" aria-labelledby="experience-title">
       <h2 id="experience-title">Experience</h2>
       <article class="internship">

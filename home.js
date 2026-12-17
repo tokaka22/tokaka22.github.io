@@ -68,3 +68,18 @@
     });
   }
 })();
+
+(() => {
+  const afterPlot = document.querySelector('.mobile-advisors');
+  const groups = Array.from(document.querySelectorAll('.education .supervisors'), names => ({
+    names, education: names.parentNode
+  }));
+  const mobile = matchMedia('(max-width: 640px)');
+  function placeAdvisors() {
+    for (const {names, education} of groups) {
+      (mobile.matches ? afterPlot : education).appendChild(names);
+    }
+  }
+  placeAdvisors();
+  mobile.addEventListener('change', placeAdvisors);
+})();

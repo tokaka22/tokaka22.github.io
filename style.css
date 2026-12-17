@@ -77,8 +77,10 @@ h1 span,.signature p span {display:inline-block;font:500 .28em/1 "Name SC","Song
 .education li {display:grid;grid-template-columns:32px 1fr auto;grid-template-areas:"seal name years" "seal degree degree";column-gap:13px;row-gap:3px;align-items:start}
 .education li+li {margin-top:15px}
 .education img,.company img {display:block;mix-blend-mode:multiply;filter:grayscale(.84);opacity:.85;transition:filter .2s,opacity .2s}
-.education img {grid-area:seal;object-fit:contain;align-self:start;margin-top:3px}
-.education .ucas-seal {object-fit:cover;object-position:left}
+.education img {grid-area:seal;object-fit:contain;place-self:start center;margin-top:3px}
+/* Match the visible heights to PolyU: the UCAS seal occupies 150 of 180 px, HIT is 219 px tall by 254 px wide. */
+.education .ucas-seal {object-fit:cover;object-position:left;transform:scale(1.2)}
+.education .hit-seal {transform:scale(1.16)}
 .education li:is(:hover,:focus-within) img,.internship:is(:hover,:focus-within) img {filter:none;opacity:1}
 .education .school {grid-area:name;font:500 clamp(17px,1.88cqw,20px)/1.1 var(--serif);color:var(--ink);letter-spacing:-.012em;text-wrap:pretty}
 .education .school:hover {color:var(--red)}
